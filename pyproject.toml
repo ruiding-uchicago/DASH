@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dash-oer"
+version = "2.0.0"
+description = "DASH: agent-ready, multi-stage ML workflow for discovering acidic OER electrocatalysts"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy", "pandas>=2", "scikit-learn>=1.3", "openpyxl",
+  "xgboost", "lightgbm", "catboost", "scikit-opt",
+]
+
+[project.optional-dependencies]
+ann = ["tensorflow", "scikeras"]
+mining = ["shap", "mlxtend", "networkx", "matplotlib"]
+dft = ["pymatgen", "mp-api", "ase", "dscribe>=2", "tensorflow", "keras-tcn", "deap"]
+all = ["dash-oer[ann,mining,dft]"]
+
+[project.scripts]
+dash-oer = "dash_oer.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dash_oer"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"data" = "dash_oer/data"
+
