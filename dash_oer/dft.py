@@ -212,6 +212,11 @@ def train_committee(X, y, target: str, types=None, domain: str = "A") -> dict:
     return out
 
 
+def _model_of(entry):
+    """Model inside a committee entry: train_committee stores (model, metrics, x_scaler, y_scaler)."""
+    return entry[0] if isinstance(entry, tuple) else entry
+
+
 def adapt(pretrained: dict, X_B, y_B, target: str, types=None) -> dict:
     """Fine-tune committee-A models on domain B (all layers trainable, restarts from A weights)."""
     import keras
@@ -219,7 +224,7 @@ def adapt(pretrained: dict, X_B, y_B, target: str, types=None) -> dict:
     Xs, ys, sx, sy = _scale(X_B, y_B, target)
     out = {}
     for k in types or p["types"]:
-        src = pretrained[k]
+        src = _model_of(pretrained[k])
 
         def make():
             m = keras.models.clone_model(src)
@@ -238,7 +243,8 @@ def cross_domain(models: dict, X, y, target: str) -> dict:
     from sklearn.model_selection import KFold
     Xs, ys, sx, sy = _scale(X, y, target)
     res = {}
-    for k, (m, *_rest) in models.items():
+    for k, entry in models.items():
+        m = _model_of(entry)
         s = [_metrics(sy, m.predict(Xs[te], verbose=0), ys[te])
              for _, te in KFold(10, shuffle=True).split(Xs)]
         res[k] = {key: (float(np.mean([d[key] for d in s])), float(np.std([d[key] for d in s]))) for key in s[0]}
